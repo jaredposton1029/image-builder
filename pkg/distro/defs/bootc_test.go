@@ -1266,7 +1266,7 @@ func TestBootcInstallerKickstartContentsConflicts(t *testing.T) {
 
 	installerImgOptions := distro.ImageOptions{
 		Bootc: &distro.BootcImageOptions{
-			InstallerPayloadRef: "registry.example.com/payload:latest",
+			InstallerPayloadRefs: []string{"registry.example.com/payload:latest"},
 		},
 	}
 
@@ -1528,7 +1528,7 @@ func TestContainerSourceLocality(t *testing.T) {
 						// payload container whose locality follows the same flag.
 						// Setting it unconditionally keeps the test simple and
 						// focused on container source locality.
-						InstallerPayloadRef:      "registry.example.com/payload:latest",
+						InstallerPayloadRefs:     []string{"registry.example.com/payload:latest"},
 						UseRemoteContainerSource: !local,
 					},
 				}

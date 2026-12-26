@@ -178,8 +178,8 @@ type ExtraRef struct {
 }
 
 type BootcImageOptions struct {
-	TargetRef           string `json:"target_ref,omitempty"`
-	InstallerPayloadRef string `json:"installer_payload_ref,omitempty"`
+	TargetRef            string   `json:"target_ref,omitempty"`
+	InstallerPayloadRefs []string `json:"installer_payload_refs,omitempty"`
 
 	// We introduce default kernel arguments in bootc generic image types which
 	// can clash with certain user use cases. Normally we only allow appending

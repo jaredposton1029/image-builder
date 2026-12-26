@@ -18,10 +18,10 @@ type ContainerBasedIso struct {
 	// Container source for the OS tree
 	ContainerSource container.SourceSpec
 
-	// PayloadContainer is an optional container to embed in the image's
+	// PayloadContainers is an optional slice of containers to embed in the image's
 	// container storage (for bootc installer scenarios where the payload
-	// container needs to be available at install time).
-	PayloadContainer *container.SourceSpec
+	// containers need to be available at install time).
+	PayloadContainers []container.SourceSpec
 
 	ISOCustomizations       manifest.ISOCustomizations
 	InstallerCustomizations manifest.InstallerCustomizations
@@ -67,7 +67,7 @@ func (img *ContainerBasedIso) InstantiateManifestFromContainer(m *manifest.Manif
 	buildOptions.ContainerBuildable = true
 	buildPipeline := manifest.NewBuildFromContainer(m, runner, cnts, buildOptions)
 	osTreePipeline := manifest.NewOSFromContainer("os-tree", buildPipeline, &img.ContainerSource, img.platform)
-	osTreePipeline.PayloadContainer = img.PayloadContainer
+	osTreePipeline.PayloadContainers = img.PayloadContainers
 
 	kernelOpts := []string{
 		fmt.Sprintf("root=live:CDLABEL=%s", img.ISOCustomizations.Label),

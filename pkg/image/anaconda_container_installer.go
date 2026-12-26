@@ -22,7 +22,7 @@ type AnacondaContainerInstaller struct {
 	AnacondaInstallerBase
 
 	ContainerSource           container.SourceSpec
-	InstallerPayload          container.SourceSpec
+	InstallerPayloads         []container.SourceSpec
 	ContainerRemoveSignatures bool
 
 	// Locale for the installer. This should be set to the same locale as the
@@ -134,7 +134,7 @@ func (img *AnacondaContainerInstaller) InstantiateManifestFromContainer(m *manif
 	initIsoTreePipeline(isoTreePipeline, &img.AnacondaInstallerBase, rng)
 
 	// For ostree installers, always put the kickstart file in the root of the ISO
-	isoTreePipeline.ContainerSource = &img.InstallerPayload
+	isoTreePipeline.ContainerSources = img.InstallerPayloads
 	isoTreePipeline.InstallRootfsType = img.InstallRootfsType
 
 	isoPipeline := manifest.NewISO(buildPipeline, isoTreePipeline, img.ISOCustomizations)

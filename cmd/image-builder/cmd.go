@@ -225,7 +225,7 @@ func manifestFlags(cmd *cobra.Command) error {
 	flagSet.String("bootc-target-ref", "", `container ref to record for bootc updates (defaults to --bootc-ref)`)
 	flagSet.String("bootc-variant", "", `deployment variant to use for the bootc container`)
 	flagSet.String("bootc-build-ref", "", `bootc build container ref`)
-	flagSet.String("bootc-installer-payload-ref", "", `bootc installer payload ref`)
+	flagSet.StringSlice("bootc-installer-payload-ref", nil, `bootc installer payload ref (repeatable)`)
 	flagSet.String("bootc-default-fs", "", `default filesystem to use for the bootc install (e.g. ext4)`)
 	flagSet.Bool("bootc-no-default-kernel-args", false, `don't use the default kernel arguments`)
 	flagSet.Bool("bootc-pull-container", false, `pull bootc container from remote location instead of using it from local container storage`)

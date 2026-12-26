@@ -123,7 +123,7 @@ type AnacondaInstallerISOTree struct {
 	OSTreeCommitSource *ostree.SourceSpec
 
 	ostreeCommitSpec *ostree.CommitSpec
-	ContainerSource  *container.SourceSpec
+	ContainerSources []container.SourceSpec
 	containerSpec    *container.Spec
 
 	// ISOBoot selects the type of boot support on the iso
@@ -202,12 +202,14 @@ func (p *AnacondaInstallerISOTree) getContainerSpecs() []container.Spec {
 }
 
 func (p *AnacondaInstallerISOTree) getContainerSources() []container.SourceSpec {
-	if p.ContainerSource == nil {
+	if len(p.ContainerSources) == 0 {
 		return []container.SourceSpec{}
 	}
-	return []container.SourceSpec{
-		*p.ContainerSource,
+	container_sources := make([]container.SourceSpec, len(p.ContainerSources))
+	for i, source := range p.ContainerSources {
+		container_sources[i] = source
 	}
+	return container_sources
 }
 
 func (p *AnacondaInstallerISOTree) getInline() []string {
@@ -244,7 +246,7 @@ func (p *AnacondaInstallerISOTree) getBuildPackages(_ Distro) ([]string, error) 
 		packages = append(packages, "rpm-ostree")
 	}
 
-	if p.ContainerSource != nil {
+	if len(p.ContainerSources) > 0 {
 		packages = append(packages, "skopeo")
 	}
 

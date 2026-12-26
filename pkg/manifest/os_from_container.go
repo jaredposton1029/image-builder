@@ -3,6 +3,7 @@ package manifest
 import (
 	"errors"
 	"fmt"
+	"slices"
 
 	"github.com/osbuild/image-builder/pkg/container"
 	"github.com/osbuild/image-builder/pkg/osbuild"
@@ -16,13 +17,13 @@ type OSFromContainer struct {
 
 	SourceContainer *container.SourceSpec
 
-	// PayloadContainer is an optional container to embed in the image's
+	// PayloadContainers is an optional slice of container to embed in the image's
 	// container storage (e.g., for bootc installer ISOs that need the
-	// payload container available at install time).
-	PayloadContainer *container.SourceSpec
+	// payload containers available at install time).
+	PayloadContainers []container.SourceSpec
 
-	sourceContainerSpec  *container.Spec
-	payloadContainerSpec *container.Spec
+	sourceContainerSpec   *container.Spec
+	payloadContainerSpecs []container.Spec
 }
 
 var _ Pipeline = (*OSFromContainer)(nil)
@@ -44,16 +45,16 @@ func (p *OSFromContainer) Platform() platform.Platform {
 
 func (p *OSFromContainer) getContainerSources() []container.SourceSpec {
 	sources := []container.SourceSpec{*p.SourceContainer}
-	if p.PayloadContainer != nil {
-		sources = append(sources, *p.PayloadContainer)
+	if len(p.PayloadContainers) > 0 {
+		sources = slices.Concat(sources, p.PayloadContainers)
 	}
 	return sources
 }
 
 func (p *OSFromContainer) getContainerSpecs() []container.Spec {
 	specs := []container.Spec{*p.sourceContainerSpec}
-	if p.payloadContainerSpec != nil {
-		specs = append(specs, *p.payloadContainerSpec)
+	if len(p.payloadContainerSpecs) > 0 {
+		specs = slices.Concat(specs, p.payloadContainerSpecs)
 	}
 	return specs
 }
@@ -63,8 +64,8 @@ func (p *OSFromContainer) serializeStart(inputs Inputs) error {
 		return errors.New("OSFromContainer: double call to serializeStart()")
 	}
 	expectedContainers := 1
-	if p.PayloadContainer != nil {
-		expectedContainers = 2
+	if len(p.PayloadContainers) > 0 {
+		expectedContainers += len(p.PayloadContainers)
 	}
 	if len(inputs.Containers) < 1 {
 		return errors.New("OSFromContainer: no container in inputs")
@@ -76,14 +77,14 @@ func (p *OSFromContainer) serializeStart(inputs Inputs) error {
 	p.sourceContainerSpec = &inputs.Containers[0]
 	// The second container (if present) is the payload container to embed in storage
 	if len(inputs.Containers) > 1 {
-		p.payloadContainerSpec = &inputs.Containers[1]
+		p.payloadContainerSpecs = inputs.Containers[1:]
 	}
 	return nil
 }
 
 func (p *OSFromContainer) serializeEnd() {
 	p.sourceContainerSpec = nil
-	p.payloadContainerSpec = nil
+	p.payloadContainerSpecs = nil
 }
 
 func (p *OSFromContainer) serialize() (osbuild.Pipeline, error) {
@@ -104,8 +105,8 @@ func (p *OSFromContainer) serialize() (osbuild.Pipeline, error) {
 	pipeline.AddStage(stage)
 
 	// Embed payload container in container storage
-	if p.payloadContainerSpec != nil {
-		for _, stage := range osbuild.GenContainerStorageStages("", []container.Spec{*p.payloadContainerSpec}) {
+	if len(p.payloadContainerSpecs) > 0 {
+		for _, stage := range osbuild.GenContainerStorageStages("", p.payloadContainerSpecs) {
 			pipeline.AddStage(stage)
 		}
 	}

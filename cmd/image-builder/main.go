@@ -637,7 +637,7 @@ func generateManifest(pbar progress.ProgressBar, cmd *cobra.Command, args []stri
 	if err != nil {
 		return manifestgen.Result{}, err
 	}
-	bootcInstallerPayloadRef, err := cmd.Flags().GetString("bootc-installer-payload-ref")
+	bootcInstallerPayloadRefs, err := cmd.Flags().GetStringSlice("bootc-installer-payload-ref")
 	if err != nil {
 		return manifestgen.Result{}, err
 	}
@@ -738,7 +738,7 @@ func generateManifest(pbar progress.ProgressBar, cmd *cobra.Command, args []stri
 		PartitioningMode: partition.PartitioningMode(partitioningMode),
 		Bootc: &distro.BootcImageOptions{
 			TargetRef:                bootcTargetRef,
-			InstallerPayloadRef:      bootcInstallerPayloadRef,
+			InstallerPayloadRefs:     bootcInstallerPayloadRefs,
 			OmitDefaultKernelArgs:    bootcOmitDefaultKernelArgs,
 			UseRemoteContainerSource: bootcRemote,
 		},

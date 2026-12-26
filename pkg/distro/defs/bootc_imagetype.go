@@ -485,10 +485,10 @@ func (t *bootcImageType) manifestForISO(bp *blueprint.Blueprint, options distro.
 	if bd.imgref == "" {
 		return nil, nil, fmt.Errorf("internal error in bootc iso: no base image defined")
 	}
-	if options.Bootc == nil || options.Bootc.InstallerPayloadRef == "" {
+	if options.Bootc == nil || len(options.Bootc.InstallerPayloadRefs) == 0 {
 		return nil, nil, fmt.Errorf("no installer payload bootc ref set")
 	}
-	payloadRef := options.Bootc.InstallerPayloadRef
+	payloadRefs := options.Bootc.InstallerPayloadRefs
 	local := t.useLocalStorage(options)
 	imgref := bd.imgref
 	containerSource := container.SourceSpec{
@@ -533,12 +533,15 @@ func (t *bootcImageType) manifestForISO(bp *blueprint.Blueprint, options distro.
 	img.KernelPath = fmt.Sprintf("lib/modules/%s/vmlinuz", sourceInfo.KernelInfo.Version)
 	img.InitramfsPath = fmt.Sprintf("lib/modules/%s/initramfs.img", sourceInfo.KernelInfo.Version)
 	img.InstallerHome = "/var/roothome"
-	payloadSource := container.SourceSpec{
-		Source: payloadRef,
-		Name:   payloadRef,
-		Local:  local,
+	payloadSources := make([]container.SourceSpec, len(payloadRefs))
+	for i, ref := range payloadRefs {
+		payloadSources[i] = container.SourceSpec{
+			Source: ref,
+			Name:   ref,
+			Local:  local,
+		}
 	}
-	img.InstallerPayload = payloadSource
+	img.InstallerPayloads = payloadSources
 
 	installRootfsType, err := disk.NewFSType(bd.defaultFs)
 	if err != nil {
@@ -585,11 +588,14 @@ func (t *bootcImageType) manifestForGenericISO(options distro.ImageOptions, rng 
 	platformi.ImageFormat = platform.FORMAT_ISO
 
 	img := image.NewContainerBasedIso(platformi, t.Filename(), containerSource, nil)
-	if options.Bootc != nil && options.Bootc.InstallerPayloadRef != "" {
-		img.PayloadContainer = &container.SourceSpec{
-			Source: options.Bootc.InstallerPayloadRef,
-			Name:   options.Bootc.InstallerPayloadRef,
-			Local:  local,
+	if options.Bootc != nil && len(options.Bootc.InstallerPayloadRefs) > 0 {
+		img.PayloadContainers = make([]container.SourceSpec, len(options.Bootc.InstallerPayloadRefs))
+		for i, ref := range options.Bootc.InstallerPayloadRefs {
+			img.PayloadContainers[i] = container.SourceSpec{
+				Source: ref,
+				Name:   ref,
+				Local:  local,
+			}
 		}
 	}
 
@@ -754,13 +760,15 @@ func (t *bootcImageType) manifestForBootcISO(bp *blueprint.Blueprint, options di
 	img.KernelVersion = bd.sourceInfo.KernelInfo.Version // needed by BootcRootFS
 
 	// Add the installer payload container as a payload
-	if options.Bootc != nil && options.Bootc.InstallerPayloadRef != "" {
-		payload := container.SourceSpec{
-			Source: options.Bootc.InstallerPayloadRef,
-			Name:   options.Bootc.InstallerPayloadRef,
-			Local:  local,
+	if options.Bootc != nil && len(options.Bootc.InstallerPayloadRefs) > 0 {
+		img.PayloadContainers = make([]container.SourceSpec, len(options.Bootc.InstallerPayloadRefs))
+		for i, ref := range options.Bootc.InstallerPayloadRefs {
+			img.PayloadContainers[i] = container.SourceSpec{
+				Source: ref,
+				Name:   ref,
+				Local:  local,
+			}
 		}
-		img.PayloadContainers = []container.SourceSpec{payload}
 	}
 
 	// Setup the iso customizations from the YAML

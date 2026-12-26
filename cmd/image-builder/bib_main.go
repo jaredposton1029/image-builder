@@ -216,7 +216,7 @@ func bibManifestFromCobra(cmd *cobra.Command, args []string, pbar progress.Progr
 	}
 	imgOpts := &distro.ImageOptions{
 		Bootc: &distro.BootcImageOptions{
-			InstallerPayloadRef: installerPayloadRef,
+			InstallerPayloadRefs: []string{installerPayloadRef},
 		},
 	}
 	result, err := mg.Generate(config, imgType, imgOpts)
